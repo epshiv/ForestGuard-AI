@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-forestguard}
+      POSTGRES_USER: ${POSTGRES_USER:-forestguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-dev-password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-forestguard}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      NODE_ENV: development
+      PORT: 8000
+      JWT_SECRET: ${JWT_SECRET:-change-me-dev-secret}
+      DATABASE_URL: postgres://${POSTGRES_USER:-forestguard}:${POSTGRES_PASSWORD:-change-me-dev-password}@postgres:5432/${POSTGRES_DB:-forestguard}
+      REDIS_URL: redis://redis:6379
+      ML_WORKER_URL: http://ml-worker:8001
+    ports:
+      - "${SERVER_PORT:-8000}:8000"
+
+  ml-worker:
+    build: ./ml-worker
+    restart: unless-stopped
+    environment:
+      PORT: 8001
+    ports:
+      - "${ML_WORKER_PORT:-8001}:8001"
+
+volumes:
+  postgres_data:
