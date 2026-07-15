@@ -13,11 +13,12 @@ monitoring.
 
 ## Status
 
-🚧 **Phase 0 (Foundations) scaffolded.** `server/` (Node/Express/TypeScript API) and
-`ml-worker/` (Python FastAPI) exist with Docker Compose, a `node-pg-migrate` migration for
-the full schema, JWT+bcrypt auth, and a seed script (one analyst user, one zone —
-Bandipur National Park, Western Ghats). Not yet verified against a running
-Postgres/Redis — see [`docs/07-ROADMAP.md`](docs/07-ROADMAP.md#next-step-verify-phase-0).
+✅ **Phase 0 (Foundations) done and verified end-to-end.** `server/` (Node/Express/
+TypeScript API) and `ml-worker/` (Python FastAPI) run via Docker Compose alongside
+Postgres+PostGIS and Redis. Schema migrated in (`node-pg-migrate`), seeded with one
+analyst user and one zone (Bandipur National Park, Western Ghats), and JWT+bcrypt login
+confirmed working against the real containerized stack. Next up: Phase 1 (fire
+monitoring) — see [`docs/07-ROADMAP.md`](docs/07-ROADMAP.md).
 
 ## Read the docs in this order
 

@@ -15,10 +15,10 @@ over (e.g. auth/sync/comment conventions), never domain code.
 
 ## Status
 
-🚧 **Phase 0 (Foundations) scaffolded**, unverified end-to-end (no Docker in the
-scaffolding environment) — see [`docs/07-ROADMAP.md`](docs/07-ROADMAP.md#next-step-verify-phase-0)
-for the verification steps still to run. Read the docs below before writing anything else —
-they are the spec.
+✅ **Phase 0 (Foundations) done, verified end-to-end** against a real Docker Compose
+stack (Postgres+PostGIS, Redis, server, ml-worker) — see
+[`docs/07-ROADMAP.md`](docs/07-ROADMAP.md) for what's confirmed working. Phase 1 (fire
+monitoring) is next. Read the docs below before writing anything else — they are the spec.
 
 ## Read the docs first, in this order
 
@@ -28,7 +28,7 @@ they are the spec.
 4. [`docs/04-API.md`](docs/04-API.md) — REST + Socket.io API design
 5. [`docs/05-IOS-APP.md`](docs/05-IOS-APP.md) — native Swift/SwiftUI ranger app
 6. [`docs/06-AI-AGENT.md`](docs/06-AI-AGENT.md) — Claude tool-use analyst agent design
-7. [`docs/07-ROADMAP.md`](docs/07-ROADMAP.md) — phased build plan (Phase 0 scaffolded, verify then start Phase 1)
+7. [`docs/07-ROADMAP.md`](docs/07-ROADMAP.md) — phased build plan (Phase 0 done, Phase 1 next)
 
 ## Stack summary
 

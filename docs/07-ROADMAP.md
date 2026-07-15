@@ -4,7 +4,7 @@ Phased so every phase ends with something demoable. Backend/web and iOS are trac
 parallel tracks that sync up at the end of each phase — you don't need the app finished
 to demo the dashboard, or vice versa.
 
-## Phase 0 — Foundations (few days) — ✅ code scaffolded
+## Phase 0 — Foundations (few days) — ✅ done, verified end-to-end
 
 - Repo scaffold: Node/Express + TypeScript API (`server/`), Python FastAPI ML service
   (`ml-worker/`, health check only so far), Docker Compose (Postgres+PostGIS, Redis).
@@ -14,20 +14,17 @@ to demo the dashboard, or vice versa.
   (`server/seeds/seed.ts`) creates one analyst user and one zone — **Bandipur National
   Park** (Karnataka, Western Ghats / Nilgiri Biosphere Reserve), with a simplified
   approximate boundary polygon (not surveyed data).
-- **Not yet verified against a running Postgres/Redis** — Docker wasn't available in the
-  environment this was scaffolded in. TypeScript compiles cleanly and the server/seed
-  scripts were smoke-tested against a fake DB connection (fail as expected past the
-  connection step). Run the [verification steps below](#next-step-verify-phase-0) once
-  Docker is available.
-
-### Next step: verify Phase 0
-
-1. `cp .env.example .env` and `cp server/.env.example server/.env`, fill in a dev
-   `JWT_SECRET` and matching DB creds.
-2. `docker compose up -d postgres redis`
-3. `cd server && npm install && npm run migrate:up && npm run seed`
-4. `npm run dev`, then `curl -X POST localhost:8000/auth/login -d '{"email":"analyst@forestguard.ai","password":"<from seed output>"}' -H 'Content-Type: application/json'`
-5. `docker compose up --build` — confirm the full 4-service stack boots from a cold start.
+- **Verified against a real, running stack** (Colima + Docker on macOS): migration
+  applied cleanly (all 8 tables + PostGIS indexes), seed inserted the user/zone
+  (confirmed via direct `psql` query, boundary polygon round-trips correctly through
+  `ST_AsText`), `/auth/login` returns a real JWT against the seeded user both running on
+  the host and from inside the `server` container, and the full 4-service
+  `docker compose up` stack boots cleanly with both `/health` endpoints responding.
+- One fix made during verification: `ml-worker/requirements.txt` now pins the full
+  resolved dependency set (not just `fastapi`/`uvicorn[standard]`) — pip's resolver was
+  intermittently failing on a different transitive package each retry while
+  backtracking through version ranges, under Colima's networking. Pinning exact
+  versions removes the backtracking step entirely and made the build deterministic.
 
 ## Phase 1 — Fire monitoring (~1 week)
 - Cron job polls NASA FIRMS for the seeded zone.
